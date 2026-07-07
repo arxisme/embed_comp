@@ -1,0 +1,8 @@
+torch>=2.0.0
+numpy
+transformers>=4.38.0
+datasets
+scikit-learn
+tqdm
+pyyaml
+accelerate

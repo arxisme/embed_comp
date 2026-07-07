@@ -1,0 +1,52 @@
+Bootstrap: docker
+From: nvidia/cuda:12.1.1-devel-ubuntu22.04
+
+%post
+    # Set non-interactive installations
+    export DEBIAN_FRONTEND=noninteractive
+
+    # System updates and basic utilities
+    apt-get update
+    apt-get install -y python3 python3-pip git wget curl
+
+    # Upgrade pip to ensure pre-built wheels are selected properly
+    python3 -m pip install --upgrade pip setuptools wheel
+
+    # Install PyTorch >= 2.6.0 required by Gemma 3 / EmbeddingGemma masking utilities
+    pip3 install --upgrade "torch>=2.6.0" torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+
+    # Install framework dependencies (Hugging Face stack, evaluation utilities, data science tools)
+    pip3 install datasets numpy pandas scikit-learn tqdm pyyaml accelerate einops
+
+    # sentence-transformers is required for Jina Embeddings V3 / Nomic Embed custom SentenceTransformer wrappers
+    pip3 install sentence-transformers
+
+    # Pin transformers AFTER sentence-transformers so its dependency resolution doesn't override our version.
+    # transformers==4.41.2 is required by jinaai/jina-embeddings-v3 custom LoRA code.
+    pip3 install "transformers==4.41.2"
+
+    # Flash Attention 2 for Jina Embeddings V3 (use_flash_attn=true) - A100 is Ampere = full FA2 support
+    # cuda:12.1.1-devel includes nvcc so flash-attn compiles successfully here
+    pip3 install flash-attn --no-build-isolation
+
+    # Best Practice: Keep the container small by cleaning caches
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+    python3 -m pip cache purge
+
+%environment
+    export PATH=/usr/local/bin:$PATH
+    export LC_ALL=C
+    export PYTHONUNBUFFERED=1
+    # Prevent Hugging Face tools from attempting online telemetry or downloads during compute stage
+    export HF_DATASETS_OFFLINE=1
+    export TRANSFORMERS_OFFLINE=1
+
+%labels
+    Author "Arshad Ahmed"
+    Description "Apptainer container for embed_comp: EmbeddingGemma compression research framework"
+
+%help
+    This Apptainer container includes PyTorch (CUDA 12.1), Hugging Face libraries (transformers, datasets),
+    and all core dependencies required for the embed_comp embedding compression framework.
+    It is configured to run completely offline on cluster compute nodes.
