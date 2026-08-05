@@ -26,15 +26,17 @@ class ExperimentConfig:
     lr: float = 1e-3
     recon_weight: float = 0.1
     temperature: float = 0.05
+    gamma: float = 1.0
     seed: int = 42
     device: str = field(default_factory=lambda: "cuda" if torch.cuda.is_available() else "cpu")
     dry_run: bool = False
     overwrite: bool = False
+    num_hard_negatives: int = 8
 
 def load_config() -> ExperimentConfig:
     parser = argparse.ArgumentParser(description="EmbeddingGemma Compression Framework Entry Point")
     parser.add_argument("--method", type=str, default="all",
-                        choices=["identity", "truncation", "pca", "random_proj", "learned", "mrl", "all"],
+                        choices=["identity", "truncation", "pca", "random_proj", "learned", "learned_v2", "mrl", "attention", "all"],
                         help="Compression algorithm to investigate (use 'all' to run all methods)")
     parser.add_argument("--target_dims", type=int, nargs="+", default=[512, 256, 128],
                         help="List of target compressed dimensions to run independently (default: 512 256 128)")
@@ -60,12 +62,16 @@ def load_config() -> ExperimentConfig:
                         help="MSE Reconstruction loss weight lambda for Learned Compressor")
     parser.add_argument("--temperature", type=float, default=0.05,
                         help="InfoNCE contrastive temperature parameter")
+    parser.add_argument("--gamma", type=float, default=1.0,
+                        help="Power-law exponent for Teacher negative weighting w_j = (1 - s_j)^gamma")
     parser.add_argument("--seed", type=int, default=42,
                         help="Random seed for reproducibility")
     parser.add_argument("--dry_run", action="store_true",
                         help="Run a fast iteration over a small subset for testing/verification")
     parser.add_argument("--overwrite", action="store_true",
                         help="Overwrite existing experiment results")
+    parser.add_argument("--num_hard_negatives", type=int, default=8,
+                        help="Number of in-batch hard negatives to mine per query for LearnedCompressorV2 (default: 8)")
 
     args, _ = parser.parse_known_args()
 
@@ -95,9 +101,11 @@ def load_config() -> ExperimentConfig:
         lr=args.lr,
         recon_weight=args.recon_weight,
         temperature=args.temperature,
+        gamma=args.gamma,
         seed=args.seed,
         dry_run=args.dry_run,
-        overwrite=args.overwrite
+        overwrite=args.overwrite,
+        num_hard_negatives=args.num_hard_negatives,
     )
     os.makedirs(config.output_dir, exist_ok=True)
     return config

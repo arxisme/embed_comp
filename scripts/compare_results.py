@@ -94,4 +94,5 @@ def compare_results(results_dir: str = "results"):
     print(md_report)
 
 if __name__ == "__main__":
-    compare_results()
+    res_dir = sys.argv[1] if len(sys.argv) > 1 else "results"
+    compare_results(res_dir)

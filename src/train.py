@@ -29,7 +29,7 @@ def main():
     if config.seed:
         torch.manual_seed(config.seed)
 
-    methods_to_run = ["identity", "truncation", "pca", "random_proj", "learned", "mrl"] if config.method.lower() == "all" else [config.method]
+    methods_to_run = ["identity", "truncation", "pca", "random_proj", "learned_v2", "mrl"] if config.method.lower() == "all" else [config.method]
     print(f"=== Initializing Framework across methods: {methods_to_run} and target dimensions {config.target_dims} ===")
 
     # 2. Load Embedding Model (offline)

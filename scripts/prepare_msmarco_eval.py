@@ -22,11 +22,11 @@ def parse_args():
                         help="Output directory for MS MARCO evaluation benchmark")
     parser.add_argument("--train_split_out", type=str, default="datasets/processed/msmarco_train_split.jsonl",
                         help="Output file for disjoint MS MARCO training split")
-    parser.add_argument("--eval_queries", type=int, default=1000,
-                        help="Number of evaluation queries to extract into holdout set")
+    parser.add_argument("--eval_queries", type=int, default=10000,
+                        help="Number of evaluation queries to extract into holdout set (default: 10000 for a 40k train / 10k test split)")
     return parser.parse_args()
 
-def prepare_msmarco_eval(triplets_file: str, out_dir: str, train_split_out: str, eval_queries: int = 1000):
+def prepare_msmarco_eval(triplets_file: str, out_dir: str, train_split_out: str, eval_queries: int = 10000):
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(os.path.dirname(train_split_out), exist_ok=True)
     queries_out = os.path.join(out_dir, "queries.jsonl")
@@ -67,19 +67,41 @@ def prepare_msmarco_eval(triplets_file: str, out_dir: str, train_split_out: str,
     for idx, line in enumerate(eval_lines):
         data = json.loads(line)
         qid = f"msm_q_{idx}"
-        pos_id = f"msm_pos_{idx}"
-        neg_id = f"msm_neg_{idx}"
-
         query_text = data.get("query", "")
-        pos_text = data.get("pos", "")
-        neg_text = data.get("neg", "")
+        if not query_text:
+            continue
 
-        if query_text and pos_text:
-            queries[qid] = query_text
-            corpus[pos_id] = pos_text
-            qrels.append((qid, pos_id, 1))
-            if neg_text:
-                corpus[neg_id] = neg_text
+        queries[qid] = query_text
+
+        # Extract positives (support both legacy string 'pos' and advanced list 'pos_list')
+        if "pos_list" in data:
+            pos_items = data["pos_list"]
+        elif "pos" in data:
+            pos_items = [data["pos"]]
+        else:
+            pos_items = []
+
+        for p_idx, p_text in enumerate(pos_items):
+            if isinstance(p_text, dict):
+                p_text = p_text.get("text", "")
+            if p_text:
+                pos_id = f"msm_pos_{idx}_{p_idx}"
+                corpus[pos_id] = p_text
+                qrels.append((qid, pos_id, 1))
+
+        # Extract negatives (support both legacy string 'neg' and advanced list 'neg_list')
+        if "neg_list" in data:
+            neg_items = data["neg_list"]
+        elif "neg" in data:
+            neg_items = [data["neg"]]
+        else:
+            neg_items = []
+
+        for n_idx, n_item in enumerate(neg_items):
+            n_text = n_item.get("text", "") if isinstance(n_item, dict) else str(n_item)
+            if n_text:
+                neg_id = f"msm_neg_{idx}_{n_idx}"
+                corpus[neg_id] = n_text
 
     # Write queries.jsonl
     with open(queries_out, "w", encoding="utf-8") as f:

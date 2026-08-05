@@ -39,6 +39,7 @@ From: nvidia/cuda:12.1.1-devel-ubuntu22.04
     export LC_ALL=C
     export PYTHONUNBUFFERED=1
     # Prevent Hugging Face tools from attempting online telemetry or downloads during compute stage
+    export HF_HUB_OFFLINE=1
     export HF_DATASETS_OFFLINE=1
     export TRANSFORMERS_OFFLINE=1
 

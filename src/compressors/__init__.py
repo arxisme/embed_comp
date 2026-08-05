@@ -11,7 +11,9 @@ from .truncation import TruncationCompressor
 from .pca import PCACompressor
 from .random_proj import RandomProjectionCompressor
 from .learned import LearnedCompressor
+from .learned_v2 import LearnedCompressorV2
 from .mrl import MRLCompressor
+from .attention import AttentionCompressor
 
 COMPRESSOR_REGISTRY: Dict[str, Type[BaseCompressor]] = {
     "identity": IdentityCompressor,
@@ -19,7 +21,9 @@ COMPRESSOR_REGISTRY: Dict[str, Type[BaseCompressor]] = {
     "pca": PCACompressor,
     "random_proj": RandomProjectionCompressor,
     "learned": LearnedCompressor,
+    "learned_v2": LearnedCompressorV2,
     "mrl": MRLCompressor,
+    "attention": AttentionCompressor,
 }
 
 def get_compressor(method: str, input_dim: int = 768, target_dim: int = 128, **kwargs) -> BaseCompressor:

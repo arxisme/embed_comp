@@ -23,7 +23,7 @@ def parse_args():
                         help="Output directory for processed datasets")
     return parser.parse_args()
 
-def prepare_training_triplets(raw_dir: str, out_dir: str, max_samples: int = 10000):
+def prepare_training_triplets(raw_dir: str, out_dir: str, max_samples: int = 50000):
     train_out = os.path.join(out_dir, "train_triplets.jsonl")
     os.makedirs(out_dir, exist_ok=True)
 

@@ -11,6 +11,18 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+# Preserve user's existing login token before overriding HF_HOME!
+for t_path in [os.path.join(os.path.expanduser("~/.cache/huggingface"), "token"), os.path.join(os.path.expanduser("~/.huggingface"), "token")]:
+    if os.path.exists(t_path) and "HF_TOKEN" not in os.environ:
+        try:
+            with open(t_path, "r", encoding="utf-8") as tf:
+                val = tf.read().strip()
+                if val:
+                    os.environ["HF_TOKEN"] = val
+                    break
+        except Exception:
+            pass
+
 # Ensure all HuggingFace caches (especially remote modules for custom models like Jina)
 # are stored inside models/.cache so cluster-cli syncs them to offline GPU nodes!
 cache_dir = os.path.abspath(os.path.join(Path(__file__).resolve().parent.parent, "models", ".cache"))
@@ -31,6 +43,10 @@ def parse_args():
                         help="Alias for --model_id")
     parser.add_argument("--model_dir", type=str, default="models/embedder",
                         help="Local output directory for downloaded model")
+    parser.add_argument("--cross_encoder_id", type=str, default="cross-encoder/ms-marco-MiniLM-L-6-v2",
+                        help="Hugging Face Cross-Encoder model ID to download for offline scoring")
+    parser.add_argument("--cross_encoder_dir", type=str, default="models/cross_encoder",
+                        help="Local output directory for downloaded Cross-Encoder")
     parser.add_argument("--dataset_dir", type=str, default="datasets/raw",
                         help="Local output directory for raw datasets")
     parser.add_argument("--mock", action="store_true",
@@ -72,6 +88,9 @@ def download_model(model_id: str, output_dir: str, mock: bool = False):
             print("Model downloaded and verified successfully.")
         except Exception as e2:
             print(f"Warning: Could not download model '{model_id}' directly ({e2}).")
+            if os.path.exists(os.path.join(output_dir, "model.safetensors")) or os.path.exists(os.path.join(output_dir, "pytorch_model.bin")):
+                print("[Warning] Real model weight files found in target directory! Keeping existing configuration and weights.")
+                return
             print("Falling back to generating local offline configuration skeleton...")
             download_model(model_id, output_dir, mock=True)
             return
@@ -99,10 +118,80 @@ def download_model(model_id: str, output_dir: str, mock: bool = False):
         print(f"Notice during remote module pre-caching: {e_cache}")
     return
 
+def download_cross_encoder(model_id: str, output_dir: str, mock: bool = False):
+    os.makedirs(output_dir, exist_ok=True)
+    if mock:
+        print(f"[Mock Mode] Creating mock Cross-Encoder structure in {output_dir}...")
+        config = {
+            "model_type": "bert",
+            "hidden_size": 384,
+            "vocab_size": 30522,
+            "num_hidden_layers": 6,
+            "num_labels": 1,
+            "architectures": ["BertForSequenceClassification"]
+        }
+        with open(os.path.join(output_dir, "config.json"), "w", encoding="utf-8") as f:
+            json.dump(config, f, indent=2)
+        with open(os.path.join(output_dir, "tokenizer_config.json"), "w", encoding="utf-8") as f:
+            json.dump({"model_max_length": 512}, f, indent=2)
+        print("Mock Cross-Encoder configuration generated successfully.")
+        return
+
+    print(f"Downloading Cross-Encoder '{model_id}' to '{output_dir}'...")
+    try:
+        from huggingface_hub import snapshot_download
+        snapshot_download(repo_id=model_id, local_dir=output_dir)
+        print("Cross-Encoder downloaded via snapshot_download successfully.")
+    except Exception as e:
+        print(f"Notice: snapshot_download failed ({e}). Trying transformers AutoModelForSequenceClassification...")
+        try:
+            from transformers import AutoTokenizer, AutoModelForSequenceClassification
+            tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+            model = AutoModelForSequenceClassification.from_pretrained(model_id, trust_remote_code=True)
+            tokenizer.save_pretrained(output_dir)
+            model.save_pretrained(output_dir)
+            print("Cross-Encoder downloaded and verified successfully.")
+        except Exception as e2:
+            print(f"Warning: Could not download Cross-Encoder '{model_id}' directly ({e2}).")
+            print("Falling back to generating local offline configuration skeleton...")
+            download_cross_encoder(model_id, output_dir, mock=True)
+            return
+    return
+
+def download_raw_msmarco_candidates(output_dir: str, max_samples: int = 50000):
+    msmarco_dir = os.path.join(output_dir, "msmarco")
+    os.makedirs(msmarco_dir, exist_ok=True)
+    raw_out_path = os.path.join(msmarco_dir, "raw_queries.jsonl")
+    
+    print(f"Downloading raw MS MARCO multi-candidate passages (up to {max_samples} queries) to '{raw_out_path}' for offline GPU processing...")
+    try:
+        from datasets import load_dataset
+        ds = load_dataset("microsoft/ms_marco", "v1.1", split="train")
+        count = 0
+        with open(raw_out_path, "w", encoding="utf-8") as fout:
+            for row in ds:
+                query = row.get("query", "")
+                passages = row.get("passages", {})
+                p_texts = passages.get("passage_text", [])
+                p_labels = passages.get("is_selected", [])
+                
+                pos_candidates = [txt for txt, lbl in zip(p_texts, p_labels) if lbl == 1]
+                neg_candidates = [txt for txt, lbl in zip(p_texts, p_labels) if lbl == 0]
+                
+                if pos_candidates and neg_candidates and query:
+                    fout.write(json.dumps({"query": query, "pos_candidates": pos_candidates, "neg_candidates": neg_candidates}) + "\n")
+                    count += 1
+                    if count >= max_samples:
+                        break
+        print(f"Successfully downloaded and saved {count} raw multi-candidate queries to '{raw_out_path}'.")
+    except Exception as e:
+        print(f"Warning: Could not download raw MS MARCO candidates via HF datasets ({e}).")
+
 def download_datasets(output_dir: str, mock: bool = False):
     if not mock:
         print("Delegating dataset download to prepare_datasets module via HF datasets...")
         try:
+            download_raw_msmarco_candidates(output_dir, max_samples=50000)
             from scripts.prepare_datasets import prepare_training_triplets, prepare_evaluation_beir
             processed_dir = output_dir.replace("raw", "processed") if "raw" in output_dir else "datasets/processed"
             prepare_training_triplets(output_dir, processed_dir)
@@ -187,9 +276,11 @@ def download_datasets(output_dir: str, mock: bool = False):
 def main():
     args = parse_args()
     model_id = args.model_name if args.model_name is not None else args.model_id
-    print("=== Step 1: Downloading / Preparing Models ===")
+    print("=== Step 1: Downloading / Preparing Embedder Model ===")
     download_model(model_id, args.model_dir, mock=args.mock)
-    print("=== Step 2: Downloading / Preparing Raw Datasets ===")
+    print("=== Step 2: Downloading / Preparing Teacher Cross-Encoder ===")
+    download_cross_encoder(args.cross_encoder_id, args.cross_encoder_dir, mock=args.mock)
+    print("=== Step 3: Downloading / Preparing Raw Datasets ===")
     download_datasets(args.dataset_dir, mock=args.mock)
     print("All downloads and raw dataset preparations complete.")
 
