@@ -1,0 +1,22 @@
+============================================================
+EXPERIMENT SUMMARY: PCA -> 128D
+============================================================
+Model Name:               google/embeddinggemma-300m
+Compression Method:       pca
+Original Dimensions:      768
+Target Dimensions:        128
+Storage Reduction Factor: 6.0x
+------------------------------------------------------------
+RETRIEVAL PERFORMANCE (BEIR Benchmark):
+  Recall@1:  0.5014
+  Recall@5:  0.8096
+  Recall@10: 0.8844
+  MRR@10:    0.6587
+  NDCG@10:   0.7097
+------------------------------------------------------------
+EFFICIENCY BENCHMARKS:
+  Compression Latency:   0.0015 ms/query
+  Peak VRAM Consumption: 2803.36 MB
+============================================================
+Results saved to './results/embeddinggemma_advanced/pca/metrics_128.json'
+============================================================

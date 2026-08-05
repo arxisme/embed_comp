@@ -1,0 +1,22 @@
+============================================================
+EXPERIMENT SUMMARY: RANDOM_PROJ -> 512D
+============================================================
+Model Name:               google/embeddinggemma-300m
+Compression Method:       random_proj
+Original Dimensions:      768
+Target Dimensions:        512
+Storage Reduction Factor: 1.5x
+------------------------------------------------------------
+RETRIEVAL PERFORMANCE (BEIR Benchmark):
+  Recall@1:  0.6540
+  Recall@5:  0.9215
+  Recall@10: 0.9571
+  MRR@10:    0.7961
+  NDCG@10:   0.8329
+------------------------------------------------------------
+EFFICIENCY BENCHMARKS:
+  Compression Latency:   0.0014 ms/query
+  Peak VRAM Consumption: 2803.45 MB
+============================================================
+Results saved to './results/embeddinggemma_advanced/random_proj/metrics_512.json'
+============================================================

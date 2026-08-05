@@ -1,0 +1,22 @@
+============================================================
+EXPERIMENT SUMMARY: MRL -> 256D
+============================================================
+Model Name:               jinaai/jina-embeddings-v3
+Compression Method:       mrl
+Original Dimensions:      1024
+Target Dimensions:        256
+Storage Reduction Factor: 4.0x
+------------------------------------------------------------
+RETRIEVAL PERFORMANCE (BEIR Benchmark):
+  Recall@1:  0.0033
+  Recall@5:  0.0033
+  Recall@10: 0.0067
+  MRR@10:    0.0039
+  NDCG@10:   0.0045
+------------------------------------------------------------
+EFFICIENCY BENCHMARKS:
+  Compression Latency:   0.0009 ms/query
+  Peak VRAM Consumption: 210.92 MB
+============================================================
+Results saved to 'results/jina-embeddings-v3/mrl/metrics_256.json'
+============================================================

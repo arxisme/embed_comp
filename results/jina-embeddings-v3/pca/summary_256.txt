@@ -1,0 +1,22 @@
+============================================================
+EXPERIMENT SUMMARY: PCA -> 256D
+============================================================
+Model Name:               jinaai/jina-embeddings-v3
+Compression Method:       pca
+Original Dimensions:      1024
+Target Dimensions:        256
+Storage Reduction Factor: 4.0x
+------------------------------------------------------------
+RETRIEVAL PERFORMANCE (BEIR Benchmark):
+  Recall@1:  0.0000
+  Recall@5:  0.0000
+  Recall@10: 0.0042
+  MRR@10:    0.0008
+  NDCG@10:   0.0014
+------------------------------------------------------------
+EFFICIENCY BENCHMARKS:
+  Compression Latency:   0.0015 ms/query
+  Peak VRAM Consumption: 200.08 MB
+============================================================
+Results saved to 'results/jina-embeddings-v3/pca/metrics_256.json'
+============================================================

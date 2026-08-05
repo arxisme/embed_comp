@@ -1,0 +1,22 @@
+============================================================
+EXPERIMENT SUMMARY: LEARNED_V2 -> 256D
+============================================================
+Model Name:               google/embeddinggemma-300m
+Compression Method:       learned_v2
+Original Dimensions:      768
+Target Dimensions:        256
+Storage Reduction Factor: 3.0x
+------------------------------------------------------------
+RETRIEVAL PERFORMANCE (BEIR Benchmark):
+  Recall@1:  0.3167
+  Recall@5:  0.5178
+  Recall@10: 0.5917
+  MRR@10:    0.4188
+  NDCG@10:   0.4572
+------------------------------------------------------------
+EFFICIENCY BENCHMARKS:
+  Compression Latency:   0.0028 ms/query
+  Peak VRAM Consumption: 6311.39 MB
+============================================================
+Results saved to 'results/learned_v2_exp2/learned_v2/metrics_256.json'
+============================================================

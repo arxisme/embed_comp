@@ -1,0 +1,22 @@
+============================================================
+EXPERIMENT SUMMARY: TRUNCATION -> 128D
+============================================================
+Model Name:               jinaai/jina-embeddings-v3
+Compression Method:       truncation
+Original Dimensions:      1024
+Target Dimensions:        128
+Storage Reduction Factor: 8.0x
+------------------------------------------------------------
+RETRIEVAL PERFORMANCE (BEIR Benchmark):
+  Recall@1:  0.0000
+  Recall@5:  0.0033
+  Recall@10: 0.0033
+  MRR@10:    0.0008
+  NDCG@10:   0.0014
+------------------------------------------------------------
+EFFICIENCY BENCHMARKS:
+  Compression Latency:   0.0009 ms/query
+  Peak VRAM Consumption: 186.99 MB
+============================================================
+Results saved to 'results/jina-embeddings-v3/truncation/metrics_128.json'
+============================================================

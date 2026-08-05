@@ -1,0 +1,26 @@
+{
+  "experiment": {
+    "model_name": "google/embeddinggemma-300m",
+    "method": "learned",
+    "input_dim": 768,
+    "target_dim": 512,
+    "epochs": 5,
+    "batch_size": 32,
+    "lr": 0.001,
+    "recon_weight": 0.1
+  },
+  "retrieval_metrics": {
+    "Recall@1": 0.38159166666666666,
+    "Recall@5": 0.6176833333333333,
+    "Recall@10": 0.6931833333333333,
+    "MRR@10": 0.5044783333333333,
+    "NDCG@10": 0.5438936032497517
+  },
+  "efficiency_metrics": {
+    "Original Dimension": 768,
+    "Compressed Dimension": 512,
+    "Storage Reduction Factor": 1.5,
+    "Compression Latency (ms/query)": 0.0028,
+    "Peak VRAM (MB)": 2822.81
+  }
+}

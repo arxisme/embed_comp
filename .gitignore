@@ -8,7 +8,7 @@ datasets/
 cluster.yaml
 
 # Results and logs
-results/
+#results/
 results_*/
 temp_res/
 temp_res_*/

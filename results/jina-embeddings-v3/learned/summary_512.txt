@@ -1,0 +1,22 @@
+============================================================
+EXPERIMENT SUMMARY: LEARNED -> 512D
+============================================================
+Model Name:               jinaai/jina-embeddings-v3
+Compression Method:       learned
+Original Dimensions:      1024
+Target Dimensions:        512
+Storage Reduction Factor: 2.0x
+------------------------------------------------------------
+RETRIEVAL PERFORMANCE (BEIR Benchmark):
+  Recall@1:  0.0000
+  Recall@5:  0.0000
+  Recall@10: 0.0033
+  MRR@10:    0.0004
+  NDCG@10:   0.0010
+------------------------------------------------------------
+EFFICIENCY BENCHMARKS:
+  Compression Latency:   0.0026 ms/query
+  Peak VRAM Consumption: 207.4 MB
+============================================================
+Results saved to 'results/jina-embeddings-v3/learned/metrics_512.json'
+============================================================

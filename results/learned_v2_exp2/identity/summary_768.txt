@@ -1,0 +1,22 @@
+============================================================
+EXPERIMENT SUMMARY: IDENTITY -> 768D
+============================================================
+Model Name:               google/embeddinggemma-300m
+Compression Method:       identity
+Original Dimensions:      768
+Target Dimensions:        768
+Storage Reduction Factor: 1.0x
+------------------------------------------------------------
+RETRIEVAL PERFORMANCE (BEIR Benchmark):
+  Recall@1:  0.6016
+  Recall@5:  0.8435
+  Recall@10: 0.8942
+  MRR@10:    0.7333
+  NDCG@10:   0.7667
+------------------------------------------------------------
+EFFICIENCY BENCHMARKS:
+  Compression Latency:   0.0 ms/query
+  Peak VRAM Consumption: 6291.57 MB
+============================================================
+Results saved to 'results/learned_v2_exp2/identity/metrics_768.json'
+============================================================

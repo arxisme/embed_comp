@@ -1,0 +1,22 @@
+============================================================
+EXPERIMENT SUMMARY: TRUNCATION -> 128D
+============================================================
+Model Name:               google/embeddinggemma-300m
+Compression Method:       truncation
+Original Dimensions:      768
+Target Dimensions:        128
+Storage Reduction Factor: 6.0x
+------------------------------------------------------------
+RETRIEVAL PERFORMANCE (BEIR Benchmark):
+  Recall@1:  0.5254
+  Recall@5:  0.8228
+  Recall@10: 0.8856
+  MRR@10:    0.6774
+  NDCG@10:   0.7237
+------------------------------------------------------------
+EFFICIENCY BENCHMARKS:
+  Compression Latency:   0.0009 ms/query
+  Peak VRAM Consumption: 2802.66 MB
+============================================================
+Results saved to './results/embeddinggemma_advanced/truncation/metrics_128.json'
+============================================================

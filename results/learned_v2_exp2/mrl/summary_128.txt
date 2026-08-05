@@ -1,0 +1,22 @@
+============================================================
+EXPERIMENT SUMMARY: MRL -> 128D
+============================================================
+Model Name:               google/embeddinggemma-300m
+Compression Method:       mrl
+Original Dimensions:      768
+Target Dimensions:        128
+Storage Reduction Factor: 6.0x
+------------------------------------------------------------
+RETRIEVAL PERFORMANCE (BEIR Benchmark):
+  Recall@1:  0.5282
+  Recall@5:  0.7581
+  Recall@10: 0.8163
+  MRR@10:    0.6486
+  NDCG@10:   0.6846
+------------------------------------------------------------
+EFFICIENCY BENCHMARKS:
+  Compression Latency:   0.0009 ms/query
+  Peak VRAM Consumption: 6311.39 MB
+============================================================
+Results saved to 'results/learned_v2_exp2/mrl/metrics_128.json'
+============================================================

@@ -1,0 +1,22 @@
+============================================================
+EXPERIMENT SUMMARY: RANDOM_PROJ -> 512D
+============================================================
+Model Name:               jinaai/jina-embeddings-v3
+Compression Method:       random_proj
+Original Dimensions:      1024
+Target Dimensions:        512
+Storage Reduction Factor: 2.0x
+------------------------------------------------------------
+RETRIEVAL PERFORMANCE (BEIR Benchmark):
+  Recall@1:  0.0000
+  Recall@5:  0.0000
+  Recall@10: 0.0000
+  MRR@10:    0.0000
+  NDCG@10:   0.0000
+------------------------------------------------------------
+EFFICIENCY BENCHMARKS:
+  Compression Latency:   0.0012 ms/query
+  Peak VRAM Consumption: 200.59 MB
+============================================================
+Results saved to 'results/jina-embeddings-v3/random_proj/metrics_512.json'
+============================================================
